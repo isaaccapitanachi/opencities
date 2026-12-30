@@ -1,0 +1,975 @@
+{
+  "id": "us/berkeley",
+  "name": "Berkeley",
+  "region": "California",
+  "country": "United States",
+  "names": {
+    "zh": {
+      "name": "伯克利",
+      "region": "加利福尼亚州"
+    },
+    "es": {
+      "name": "Berkeley",
+      "region": "California"
+    },
+    "fr": {
+      "name": "Berkeley",
+      "region": "Californie"
+    },
+    "ja": {
+      "name": "バークレー",
+      "region": "カリフォルニア州"
+    },
+    "de": {
+      "name": "Berkeley",
+      "region": "Kalifornien"
+    },
+    "pt": {
+      "name": "Berkeley",
+      "region": "Califórnia"
+    },
+    "it": {
+      "name": "Berkeley",
+      "region": "California"
+    },
+    "ko": {
+      "name": "버클리",
+      "region": "캘리포니아"
+    },
+    "hi": {
+      "name": "बर्कली",
+      "region": "कैलिफ़ोर्निया"
+    },
+    "pl": {
+      "name": "Berkeley",
+      "region": "Kalifornia"
+    },
+    "ru": {
+      "name": "Беркли",
+      "region": "Калифорния"
+    },
+    "he": {
+      "name": "ברקלי",
+      "region": "קליפורניה"
+    },
+    "fi": {
+      "name": "Berkeley",
+      "region": "Kalifornia"
+    },
+    "ar": {
+      "name": "بيركيلي",
+      "region": "كاليفورنيا"
+    },
+    "id": {
+      "name": "Berkeley",
+      "region": "California"
+    },
+    "tr": {
+      "name": "Berkeley",
+      "region": "Kaliforniya"
+    },
+    "vi": {
+      "name": "Berkeley",
+      "region": "California"
+    },
+    "ne": {
+      "name": "बर्कली",
+      "region": "क्यालिफोर्निया"
+    },
+    "th": {
+      "name": "เบิร์กลีย์",
+      "region": "รัฐแคลิฟอร์เนีย"
+    }
+  },
+  "kind": "city",
+  "center": [
+    37.8695,
+    -122.272
+  ],
+  "reach": 4300,
+  "population": 124321,
+  "populationSource": "https://www.wikidata.org/wiki/Q484678",
+  "qualifies": "Berkeley has about 124,321 people.",
+  "osm": "relation/2833528",
+  "wikidata": "Q484678",
+  "style": "san-francisco",
+  "maintainers": [
+    "andyszy"
+  ],
+  "photos": [
+    860,
+    1978,
+    4515
+  ],
+  "photoSpots": {
+    "near": [
+      37.8722,
+      -122.2585
+    ],
+    "mid": [
+      37.8715,
+      -122.264
+    ]
+  },
+  "most": 44200,
+  "counts": {
+    "mapped": 69144,
+    "drawn": 44200,
+    "recorded": 38,
+    "floors": 2027,
+    "guessed": 42135,
+    "sections": 1574,
+    "bridges": 367,
+    "trees": 87403,
+    "mappedTrees": 1218,
+    "canopy": 150238,
+    "measured": 43533,
+    "notMeasured": 650,
+    "joined": 21799,
+    "blocks": 13520
+  },
+  "relief": 447,
+  "built": "2026-12-30",
+  "added": "2026-12-30",
+  "view": {
+    "at": [
+      37.8719,
+      -122.257
+    ],
+    "facing": 68,
+    "distance": 560,
+    "rise": 0.33
+  },
+  "landmarks": [
+    {
+      "id": "w24024507",
+      "name": "Campanile",
+      "wikidata": "Q357019",
+      "names": {
+        "zh": "萨瑟塔"
+      }
+    },
+    {
+      "id": "w24025053",
+      "name": "California Memorial Stadium",
+      "wikidata": "Q1026837",
+      "names": {
+        "zh": "加州纪念体育场",
+        "ja": "カリフォルニア記念スタジアム",
+        "ko": "캘리포니아 메모리얼 스타디움",
+        "he": "אצטדיון ההנצחה של קליפורניה"
+      }
+    },
+    {
+      "id": "n288992419",
+      "name": "Sather Gate",
+      "wikidata": "Q2226051",
+      "names": {
+        "zh": "萨瑟门",
+        "ja": "セイザー・ゲート"
+      }
+    },
+    {
+      "id": "r21101411",
+      "name": "Doe Memorial Library",
+      "wikidata": "Q5288048",
+      "names": {
+        "zh": "柏克莱加州大学总图书馆",
+        "ja": "ドゥ記念図書館"
+      }
+    },
+    {
+      "id": "w24026035",
+      "name": "Lawrence Hall of Science",
+      "wikidata": "Q14683059",
+      "names": {
+        "zh": "劳伦斯科学馆",
+        "ja": "ローレンス・ホール・オブ・サイエンス"
+      }
+    }
+  ],
+  "unfinished": [
+    {
+      "id": "r21101300",
+      "why": "The Main Stacks lie under the lawn north of Doe Library. OpenStreetMap gives them four floors, three of them underground, and the laser scan of 2021 shows open ground.",
+      "source": "https://www.openstreetmap.org/relation/21101300",
+      "checked": "2026-12-30"
+    },
+    {
+      "id": "w190395137",
+      "why": "OpenStreetMap tags it as an underground building.",
+      "source": "https://www.openstreetmap.org/way/190395137",
+      "checked": "2026-12-30"
+    },
+    {
+      "id": "w31974190",
+      "why": "A water tank under the ground: the laser scan of 2021 shows open ground there.",
+      "source": "https://www.usgs.gov/3d-elevation-program",
+      "checked": "2026-12-30"
+    },
+    {
+      "id": "w694455386",
+      "why": "A water tank under the ground: the laser scan of 2021 shows open ground there.",
+      "source": "https://www.usgs.gov/3d-elevation-program",
+      "checked": "2026-12-30"
+    },
+    {
+      "id": "w277859321",
+      "why": "It was on OpenStreetMap before 2021, but the laser scan of 2021 shows open ground there, so it is gone.",
+      "source": "https://www.usgs.gov/3d-elevation-program",
+      "checked": "2026-12-30"
+    },
+    {
+      "id": "w470796515",
+      "why": "It was on OpenStreetMap before 2021, but the laser scan of 2021 shows open ground there, so it is gone.",
+      "source": "https://www.usgs.gov/3d-elevation-program",
+      "checked": "2026-12-30"
+    },
+    {
+      "id": "w473222555",
+      "why": "It was on OpenStreetMap before 2021, but the laser scan of 2021 shows open ground there, so it is gone.",
+      "source": "https://www.usgs.gov/3d-elevation-program",
+      "checked": "2026-12-30"
+    },
+    {
+      "id": "w485103240",
+      "why": "It was on OpenStreetMap before 2021, but the laser scan of 2021 shows open ground there, so it is gone.",
+      "source": "https://www.usgs.gov/3d-elevation-program",
+      "checked": "2026-12-30"
+    }
+  ],
+  "private": [
+    "w826209356"
+  ],
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    },
+    {
+      "name": "OpenCities contributors",
+      "license": "MIT",
+      "url": "https://github.com/william-wei-zhu/opencities/blob/main/site/scripts/art/berkeley-campanile.mjs",
+      "used": "Shape of The Campanile (Sather Tower)"
+    },
+    {
+      "name": "OpenCities contributors",
+      "license": "MIT",
+      "url": "https://github.com/william-wei-zhu/opencities/blob/main/site/scripts/art/berkeley-sather-gate.mjs",
+      "used": "Shape of Sather Gate"
+    },
+    {
+      "name": "OpenCities contributors",
+      "license": "MIT",
+      "url": "https://github.com/william-wei-zhu/opencities/blob/main/site/scripts/art/berkeley-doe-library.mjs",
+      "used": "Shape of Doe Memorial Library"
+    },
+    {
+      "name": "OpenCities contributors",
+      "license": "MIT",
+      "url": "https://github.com/william-wei-zhu/opencities/blob/main/site/scripts/art/berkeley-memorial-stadium.mjs",
+      "used": "Shape of California Memorial Stadium"
+    },
+    {
+      "name": "USDA NAIP through USGS",
+      "license": "Public domain",
+      "url": "https://www.usgs.gov/centers/eros/science/usgs-eros-archive-aerial-photography-national-agriculture-imagery-program-naip",
+      "used": "Aerial photos, and where trees stand in parks"
+    },
+    {
+      "name": "OpenCities contributors",
+      "license": "MIT",
+      "url": "https://github.com/william-wei-zhu/opencities/blob/main/site/scripts/art/berkeley-greek-theatre.mjs",
+      "used": "Shape of Hearst Greek Theatre"
+    },
+    {
+      "name": "US Geological Survey 3D Elevation Program",
+      "license": "Public domain",
+      "url": "https://www.usgs.gov/3d-elevation-program",
+      "used": "Shapes of the Campanile, Sather Gate, Doe Library, the Greek Theatre and Memorial Stadium"
+    },
+    {
+      "name": "US Geological Survey 3DEP",
+      "license": "Public domain",
+      "url": "https://www.usgs.gov/3d-elevation-program",
+      "used": "Building heights, ground heights and trees from the 2021 and 2018 laser scans"
+    }
+  ],
+  "pits": [
+    {
+      "name": "California Memorial Stadium",
+      "edge": [
+        [
+          37.871018,
+          -122.249681
+        ],
+        [
+          37.871122,
+          -122.24974
+        ],
+        [
+          37.871216,
+          -122.249806
+        ],
+        [
+          37.871301,
+          -122.249877
+        ],
+        [
+          37.871379,
+          -122.249951
+        ],
+        [
+          37.871451,
+          -122.250028
+        ],
+        [
+          37.871521,
+          -122.250106
+        ],
+        [
+          37.871589,
+          -122.250188
+        ],
+        [
+          37.871658,
+          -122.250275
+        ],
+        [
+          37.871726,
+          -122.250372
+        ],
+        [
+          37.871791,
+          -122.250481
+        ],
+        [
+          37.871849,
+          -122.250604
+        ],
+        [
+          37.871897,
+          -122.250743
+        ],
+        [
+          37.871926,
+          -122.250894
+        ],
+        [
+          37.871933,
+          -122.251053
+        ],
+        [
+          37.871912,
+          -122.251212
+        ],
+        [
+          37.871864,
+          -122.251362
+        ],
+        [
+          37.871796,
+          -122.251499
+        ],
+        [
+          37.871712,
+          -122.251622
+        ],
+        [
+          37.871615,
+          -122.251729
+        ],
+        [
+          37.871507,
+          -122.251815
+        ],
+        [
+          37.871388,
+          -122.251875
+        ],
+        [
+          37.871263,
+          -122.251899
+        ],
+        [
+          37.871137,
+          -122.251888
+        ],
+        [
+          37.871018,
+          -122.251855
+        ],
+        [
+          37.870909,
+          -122.251795
+        ],
+        [
+          37.87081,
+          -122.251725
+        ],
+        [
+          37.870721,
+          -122.25165
+        ],
+        [
+          37.870639,
+          -122.251574
+        ],
+        [
+          37.870562,
+          -122.251496
+        ],
+        [
+          37.870489,
+          -122.251413
+        ],
+        [
+          37.870418,
+          -122.251327
+        ],
+        [
+          37.870347,
+          -122.251233
+        ],
+        [
+          37.870275,
+          -122.251133
+        ],
+        [
+          37.870201,
+          -122.25102
+        ],
+        [
+          37.87014,
+          -122.250889
+        ],
+        [
+          37.870096,
+          -122.250743
+        ],
+        [
+          37.870069,
+          -122.250585
+        ],
+        [
+          37.870069,
+          -122.250421
+        ],
+        [
+          37.870098,
+          -122.25026
+        ],
+        [
+          37.870154,
+          -122.250111
+        ],
+        [
+          37.870227,
+          -122.249974
+        ],
+        [
+          37.870314,
+          -122.249851
+        ],
+        [
+          37.870414,
+          -122.249746
+        ],
+        [
+          37.870528,
+          -122.249667
+        ],
+        [
+          37.870651,
+          -122.249622
+        ],
+        [
+          37.870779,
+          -122.249613
+        ],
+        [
+          37.870903,
+          -122.249636
+        ]
+      ],
+      "floor": [
+        [
+          [
+            37.871018,
+            -122.249681,
+            123.80000000000001
+          ],
+          [
+            37.871122,
+            -122.24974,
+            123.80000000000001
+          ],
+          [
+            37.871216,
+            -122.249806,
+            123.80000000000001
+          ],
+          [
+            37.871301,
+            -122.249877,
+            123.80000000000001
+          ],
+          [
+            37.871379,
+            -122.249951,
+            123.80000000000001
+          ],
+          [
+            37.871451,
+            -122.250028,
+            123.80000000000001
+          ],
+          [
+            37.871521,
+            -122.250106,
+            123.80000000000001
+          ],
+          [
+            37.871589,
+            -122.250188,
+            123.80000000000001
+          ],
+          [
+            37.871658,
+            -122.250275,
+            123.80000000000001
+          ],
+          [
+            37.871726,
+            -122.250372,
+            123.80000000000001
+          ],
+          [
+            37.871791,
+            -122.250481,
+            123.80000000000001
+          ],
+          [
+            37.871849,
+            -122.250604,
+            123.80000000000001
+          ],
+          [
+            37.871897,
+            -122.250743,
+            123.80000000000001
+          ],
+          [
+            37.871926,
+            -122.250894,
+            123.80000000000001
+          ],
+          [
+            37.871933,
+            -122.251053,
+            123.80000000000001
+          ],
+          [
+            37.871912,
+            -122.251212,
+            123.80000000000001
+          ],
+          [
+            37.871864,
+            -122.251362,
+            123.80000000000001
+          ],
+          [
+            37.871796,
+            -122.251499,
+            123.80000000000001
+          ],
+          [
+            37.871712,
+            -122.251622,
+            123.80000000000001
+          ],
+          [
+            37.871615,
+            -122.251729,
+            123.80000000000001
+          ],
+          [
+            37.871507,
+            -122.251815,
+            123.80000000000001
+          ],
+          [
+            37.871388,
+            -122.251875,
+            123.80000000000001
+          ],
+          [
+            37.871263,
+            -122.251899,
+            123.80000000000001
+          ],
+          [
+            37.871137,
+            -122.251888,
+            123.80000000000001
+          ],
+          [
+            37.871018,
+            -122.251855,
+            123.80000000000001
+          ],
+          [
+            37.870909,
+            -122.251795,
+            123.80000000000001
+          ],
+          [
+            37.87081,
+            -122.251725,
+            123.80000000000001
+          ],
+          [
+            37.870721,
+            -122.25165,
+            123.80000000000001
+          ],
+          [
+            37.870639,
+            -122.251574,
+            123.80000000000001
+          ],
+          [
+            37.870562,
+            -122.251496,
+            123.80000000000001
+          ],
+          [
+            37.870489,
+            -122.251413,
+            123.80000000000001
+          ],
+          [
+            37.870418,
+            -122.251327,
+            123.80000000000001
+          ],
+          [
+            37.870347,
+            -122.251233,
+            123.80000000000001
+          ],
+          [
+            37.870275,
+            -122.251133,
+            123.80000000000001
+          ],
+          [
+            37.870201,
+            -122.25102,
+            123.80000000000001
+          ],
+          [
+            37.87014,
+            -122.250889,
+            123.80000000000001
+          ],
+          [
+            37.870096,
+            -122.250743,
+            123.80000000000001
+          ],
+          [
+            37.870069,
+            -122.250585,
+            123.80000000000001
+          ],
+          [
+            37.870069,
+            -122.250421,
+            123.80000000000001
+          ],
+          [
+            37.870098,
+            -122.25026,
+            123.80000000000001
+          ],
+          [
+            37.870154,
+            -122.250111,
+            123.80000000000001
+          ],
+          [
+            37.870227,
+            -122.249974,
+            123.80000000000001
+          ],
+          [
+            37.870314,
+            -122.249851,
+            123.80000000000001
+          ],
+          [
+            37.870414,
+            -122.249746,
+            123.80000000000001
+          ],
+          [
+            37.870528,
+            -122.249667,
+            123.80000000000001
+          ],
+          [
+            37.870651,
+            -122.249622,
+            123.80000000000001
+          ],
+          [
+            37.870779,
+            -122.249613,
+            123.80000000000001
+          ],
+          [
+            37.870903,
+            -122.249636,
+            123.80000000000001
+          ]
+        ]
+      ]
+    },
+    {
+      "name": "Hearst Greek Theatre",
+      "edge": [
+        [
+          37.873357,
+          -122.254035
+        ],
+        [
+          37.873395,
+          -122.253979
+        ],
+        [
+          37.87344,
+          -122.253932
+        ],
+        [
+          37.873491,
+          -122.253894
+        ],
+        [
+          37.873545,
+          -122.253867
+        ],
+        [
+          37.873602,
+          -122.25385
+        ],
+        [
+          37.873661,
+          -122.253846
+        ],
+        [
+          37.873719,
+          -122.253853
+        ],
+        [
+          37.873776,
+          -122.253871
+        ],
+        [
+          37.873829,
+          -122.253901
+        ],
+        [
+          37.873879,
+          -122.25394
+        ],
+        [
+          37.873923,
+          -122.253989
+        ],
+        [
+          37.87396,
+          -122.254046
+        ],
+        [
+          37.87399,
+          -122.25411
+        ],
+        [
+          37.874011,
+          -122.254179
+        ],
+        [
+          37.874024,
+          -122.254251
+        ],
+        [
+          37.874028,
+          -122.254325
+        ],
+        [
+          37.874022,
+          -122.254399
+        ],
+        [
+          37.874008,
+          -122.254471
+        ],
+        [
+          37.873985,
+          -122.254539
+        ],
+        [
+          37.873953,
+          -122.254601
+        ],
+        [
+          37.873675,
+          -122.254587
+        ],
+        [
+          37.873445,
+          -122.254369
+        ]
+      ],
+      "floor": [
+        [
+          [
+            37.873357,
+            -122.254035,
+            120.75
+          ],
+          [
+            37.873395,
+            -122.253979,
+            120.75
+          ],
+          [
+            37.87344,
+            -122.253932,
+            120.75
+          ],
+          [
+            37.873491,
+            -122.253894,
+            120.75
+          ],
+          [
+            37.873545,
+            -122.253867,
+            120.75
+          ],
+          [
+            37.873602,
+            -122.25385,
+            120.75
+          ],
+          [
+            37.873661,
+            -122.253846,
+            120.75
+          ],
+          [
+            37.873719,
+            -122.253853,
+            120.75
+          ],
+          [
+            37.873776,
+            -122.253871,
+            120.75
+          ],
+          [
+            37.873829,
+            -122.253901,
+            120.75
+          ],
+          [
+            37.873879,
+            -122.25394,
+            120.75
+          ],
+          [
+            37.873923,
+            -122.253989,
+            120.75
+          ],
+          [
+            37.87396,
+            -122.254046,
+            120.75
+          ],
+          [
+            37.87399,
+            -122.25411,
+            120.75
+          ],
+          [
+            37.874011,
+            -122.254179,
+            120.75
+          ],
+          [
+            37.874024,
+            -122.254251,
+            120.75
+          ],
+          [
+            37.874028,
+            -122.254325,
+            120.75
+          ],
+          [
+            37.874022,
+            -122.254399,
+            120.75
+          ],
+          [
+            37.874008,
+            -122.254471,
+            120.75
+          ],
+          [
+            37.873985,
+            -122.254539,
+            120.75
+          ],
+          [
+            37.873953,
+            -122.254601,
+            120.75
+          ],
+          [
+            37.873675,
+            -122.254587,
+            120.75
+          ],
+          [
+            37.873445,
+            -122.254369,
+            120.75
+          ]
+        ]
+      ]
+    }
+  ],
+  "measured": "2026-12-30",
+  "heights": "Measured by the 2021 and 2018 laser scans where possible, otherwise from OpenStreetMap or estimated",
+  "walk": {
+    "at": [
+      37.87345,
+      -122.2595
+    ],
+    "facing": 152,
+    "rise": -0.08
+  }
+}
