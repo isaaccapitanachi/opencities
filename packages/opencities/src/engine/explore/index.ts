@@ -26,6 +26,7 @@ import { PLATED } from "./plate-styles.ts";
 import type { platesOf } from "./plates.ts";
 import { projectedDistricts } from "./signs/districts.js";
 import { type GardenFile, gardenOf } from "./garden.ts";
+import { TALL as TALL_GRASS } from "../garden-kinds.mjs";
 import { type BoxFile, postboxesOf } from "./postboxes.ts";
 import { junctionsNear } from "./boxes.ts";
 import { postsOf } from "./posts.ts";
@@ -361,6 +362,12 @@ export async function explorer({ mappedSidewalks, cobbles, fineGround, furniture
   void postboxes?.then((f) => { if (f && !closed()) mail = postboxesOf(city.scene, net, walls, surface, id, f, spot, things.box); });
   let garden: ReturnType<typeof gardenOf> | null = null;
   void gardens?.then((f) => { if (f && !closed()) garden = gardenOf(city.scene, net, walls, surface, f, spot, city.closeUp.small, things.hedge); });
+  let meadow: ReturnType<typeof import("./meadow.ts").meadowOf> | null = null;
+  void gardens?.then(async (f) => {
+    if (!f?.plants.some(([, kind]) => TALL_GRASS.includes(kind))) return;
+    const { meadowOf } = await import("./meadow.ts");
+    if (!closed()) meadow = meadowOf(city.scene, net, walls, { defines: city.skin.defines, uniforms: surface }, f, spot, city.closeUp.small);
+  }).catch((e) => console.warn("The tall grass is missing:", e));
   let items: ReturnType<typeof streetFurniture> | undefined;
   if (furniture) void Promise.all([import("./street-furniture.ts"), furniture.read(), file]).then(([{ streetFurniture }, f, street]) => {
     // Walking streets come first, because `walks` counts them.
@@ -849,6 +856,7 @@ export async function explorer({ mappedSidewalks, cobbles, fineGround, furniture
       fronts.follow(at.x, at.z, contact, yaw, planted, plates, shops);
       mail?.follow(at.x, at.z, street ? contact : undefined);
       garden?.follow(at.x, at.z, contact);
+      meadow?.follow(at, dt, contact);
       names?.follow(renderer, at.x, at.z, contact);
       items?.follow(at.x, at.z, contact);
       lens = camera;
@@ -936,7 +944,7 @@ export async function explorer({ mappedSidewalks, cobbles, fineGround, furniture
       bubble.step(dt, head, eye);
       return aim;
     },
-    leave() { if (gone) return; finish(false); gone = true; moving++; asked++; city.obey(null); others?.dispose(); bubble.dispose(); label.dispose(); skis?.snow.dispose(); lamp.dispose(); avatar.dispose(); car?.dispose(); leaves.dispose(); fronts.dispose(); streets.dispose(); garden?.dispose(); trim.dispose(); posts.dispose(); shops?.dispose(); plates?.dispose(); mail?.dispose(); names?.dispose(); items?.dispose(); },
+    leave() { if (gone) return; finish(false); gone = true; moving++; asked++; city.obey(null); others?.dispose(); bubble.dispose(); label.dispose(); skis?.snow.dispose(); lamp.dispose(); avatar.dispose(); car?.dispose(); leaves.dispose(); fronts.dispose(); streets.dispose(); garden?.dispose(); meadow?.dispose(); trim.dispose(); posts.dispose(); shops?.dispose(); plates?.dispose(); mail?.dispose(); names?.dispose(); items?.dispose(); },
   };
 }
 

@@ -27,6 +27,12 @@ test("docks, solar panels, fences and stairs count as made by a command, but onl
   const others = ["site/src/solar.json", "site/src/stairs.json", "places/a/b/buildings/fences.json", "places/a/b/my-piers.json"];
   assert.deepEqual(textOf({ title: "T", files: others.map(file) }).unread, others);
 });
+test("the map files of a city's second map count as made by a command, and nothing else in examples", () => {
+  const file = (filename) => ({ filename, status: "added", changes: 9 });
+  assert.deepEqual(textOf({ title: "T", files: ["scene", "street", "about"].map((f) => file(`examples/west/map/${f}.json`)) }).unread, []);
+  const others = ["examples/west/build.mjs", "examples/west/map/buildings/w1.json", "examples/west/map/place.json", "examples/west/scene.json", "examples/west/map/more/scene.json"];
+  assert.deepEqual(textOf({ title: "T", files: others.map(file) }).unread, others);
+});
 test("a large file is read whole when GitHub leaves out its changes, without its long lists of numbers", () => {
   const section = (lon) => ({ outline: [[48.1, lon], [48.2, lon], [48.2, 11.9]], base: 0, top: 9, wall: "#cdc3b1" });
   const file = JSON.stringify({ id: "w1", name: "Old inn", notes: "Call Eva", at: [48.1, 11.7], sections: [section(11.7), section(11.8), { ...section(11.7), top: 90 }] });

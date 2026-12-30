@@ -24,11 +24,12 @@ import { airfield, type Airfield } from "./airfield.ts";
 import type { buildRails, Rails } from "./rails.ts";
 import type { Gate } from "./gates.ts";
 import { type Beyond, buildBeyond, buildHills, type Deck, type DeckPaths, decksOf, footing, type Ground, groundOf, type Hills, liningOf } from "./hills.ts";
+import { MEADOW } from "./garden-kinds.mjs";
 import { sandOnIslands } from "./islets.ts";
 import { buildingFragment, buildingVertex, carFragment, carVertex, FACADE, fallFragment, fallVertex, flatFragment, flatVertex, LIGHT, lightFragment, lightVertex, type Look, shadowFragment, shadowVertex, skyFragment, skyVertex } from "./shaders.ts";
 
-/** Bare soil, young crops and lush ones. */
-const FIELDS = ["#8a7a5c", "#8b9a55", "#5d8a3a"];
+/** Bare soil, young crops, lush ones, and tall grass, whose stems `explore/meadow.ts` draws close by. */
+const FIELDS = ["#8a7a5c", "#8b9a55", "#5d8a3a", MEADOW];
 
 /** Coordinates are half meters: east, then north, from the place's center. */
 export type SceneData = {
@@ -41,7 +42,7 @@ export type SceneData = {
   parts?: Part[];
   roads: [width: number, ...line: number[]][];
   green: number[][];
-  /** Plots of farmland, by how green they are: 0 is bare soil, 1 young crops, 2 lush ones. */
+  /** Plots of farmland, by how green they are: 0 is bare soil, 1 young crops, 2 lush ones. 3 is tall grass. */
   fields?: [shade: number, ...ring: number[]][];
   water: number[][];
   /** Set only where the sea is in view: everything outside it is water. */

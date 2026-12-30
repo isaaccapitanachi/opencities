@@ -1,13 +1,13 @@
 import * as THREE from "three";
-import { unpack, USUAL } from "../garden-kinds.mjs";
+import { TALL, unpack, USUAL } from "../garden-kinds.mjs";
 import type { World } from "./collide.ts";
 import type { Piece, Roads } from "./roads.ts";
 import type { Solid } from "../pick.ts";
 import type { Post } from "./things.ts";
 
-type Kind = "hedge" | "block" | "bed" | "shrub";
+type Kind = "hedge" | "block" | "bed" | "shrub" | "meadow" | "prairie" | "wild";
 /** `gardens.json`, which the builder writes. A height or width of 0 isn't on the map. */
-export type GardenFile = { plants: [id: string, kind: Kind, line: number[], high?: number, wide?: number][] };
+export type GardenFile = { /** Millimeters in an average year, for the color of wild grass. */ rain?: number; plants: [id: string, kind: Kind, line: number[], high?: number, wide?: number][] };
 /** East and south, in meters. */
 type Spot = [x: number, z: number];
 export type Plant = { kind: Kind; line: Spot[]; high: number; wide: number; seed: number; box: [x0: number, z0: number, x1: number, z1: number] };
@@ -33,7 +33,8 @@ const turned = (r: Spot[]) => r.reduce((s, [x, z], i) => { const [a, b] = r[(i +
 
 /** Reads the file into meters. */
 export function plantsOf(file: GardenFile, spot: (at: [number, number]) => readonly [x: number, z: number]): Plant[] {
-  return file.plants.map(([id, kind, steps, high, wide]) => {
+  // Tall grass is drawn by `meadow.ts`.
+  return file.plants.filter(([, kind]) => !TALL.includes(kind)).map(([id, kind, steps, high, wide]) => {
     let line = unpack(steps).map((p) => [...spot(p)] as Spot);
     // Outlines run so that the way out is always on the same side.
     if ((kind === "block" || kind === "bed") && turned(line) > 0) line = line.reverse();
@@ -310,7 +311,8 @@ export function roomOf(roads: Pick<Roads, "near" | "away">, world: Pick<World, "
   };
 }
 
-const lit = /* glsl */ `
+/** The daylight on plants, and the haze in front of them. */
+export const light = /* glsl */ `
   uniform vec3 uSun, uBeam, uShade, uHorizon; uniform float uStorm, uFar, uSnow;
   vec3 lit(vec3 c, vec3 n, float open) {
     c = mix(c, vec3(0.93, 0.95, 0.98), uSnow * smoothstep(-0.1, 0.6, n.y) * open * 0.85);
@@ -329,7 +331,7 @@ const cardVertex = /* glsl */ `
     gl_Position = projectionMatrix * mv;
   }`;
 const cardFragment = /* glsl */ `
-  uniform sampler2D uLeaves; ${lit}
+  uniform sampler2D uLeaves; ${light}
   varying vec2 vUv; varying vec3 vTint; varying vec3 vOut; varying float vKind; varying float vOpen; varying float vDist;
   void main() {
     vec3 c = vTint;
@@ -352,7 +354,7 @@ const bodyVertex = /* glsl */ `
   void main() { vPaint = aPaint.rgb / 255.0; vBare = 1.0 - aPaint.w / 255.0; vOut = aOut.xyz; vAt = position; vec4 mv = viewMatrix * vec4(position, 1.0); vDist = -mv.z; gl_Position = projectionMatrix * mv; }`;
 /** Behind the leaves are more leaves, painted on the side and darker. Far off, where nothing stands in front of them, they are as light as the others. */
 const bodyFragment = /* glsl */ `
-  uniform sampler2D uLeaves; uniform float uLeafy, uPictured; ${lit}
+  uniform sampler2D uLeaves; uniform float uLeafy, uPictured; ${light}
   varying vec3 vPaint; varying vec3 vOut; varying vec3 vAt; varying float vDist; varying float vBare;
   vec4 spray(vec2 p) {
     // Every second row starts half a spray further on. The change from one spray to the next must not count as a change in size.
