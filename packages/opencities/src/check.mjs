@@ -123,7 +123,7 @@ export function checkBusiness(b, file, { center, reach, outlines }) {
   return bad;
 }
 
-const BRIDGE = ["id", "name", "by", "type", "facts", "deck", "width", "color", "towerColor", "legs", "legThickness", "towerWidth", "crossbars", "braced", "cables", "lowest", "stays", "backStays", "arch", "mast", "towers", "ends", "shapeSources", "notes"];
+const BRIDGE = ["id", "name", "by", "type", "facts", "deck", "width", "color", "towerColor", "legs", "legThickness", "towerWidth", "crossbars", "braced", "cables", "lowest", "ropes", "gathered", "clear", "stays", "backStays", "arch", "mast", "towers", "ends", "shapeSources", "notes"];
 export function checkBridge(b, file) {
   const bad = [], say = (m) => m && bad.push(m), size = (v, most) => typeof v === "number" && v > 0 && v <= most;
   if (!NAME.test(b.id ?? "") || file !== `${b.id}.json`) say("\"id\" must be simple, such as brooklyn-bridge, and match the file name");
@@ -135,12 +135,16 @@ export function checkBridge(b, file) {
   if (b.type !== "arch" && a !== undefined) say("\"arch\" is only for bridges of that type");
   if (!size(b.deck, 200)) say("needs \"deck\", the road's height over the water in meters");
   if (!size(b.width, 100)) say("needs \"width\" in meters");
-  if (b.legs !== undefined && !(Number.isInteger(b.legs) && b.legs >= 2 && b.legs <= 6)) say("\"legs\" must be from 2 to 6");
+  if (b.legs !== undefined && !(Number.isInteger(b.legs) && (b.legs === 0 || b.legs >= 2) && b.legs <= 6)) say("\"legs\" must be from 2 to 6, or 0 when buildings/ draws the towers");
   if (b.stays !== undefined && !(Number.isInteger(b.stays) && b.stays >= 2 && b.stays <= 40)) say("\"stays\" must be from 2 to 40");
+  if (b.ropes !== undefined && !(b.type === "suspension" && size(b.ropes, 60) && b.ropes >= 3)) say("\"ropes\" is how far apart a suspension bridge's vertical ropes are, from 3 to 60 meters");
+  if (b.clear !== undefined && !(Array.isArray(b.clear) && b.clear.length && b.clear.length <= 4 && b.clear.every(spot))) say("\"clear\" lists up to four spots, each [lat, lon], of nameless blocks to take away");
+  if (b.gathered !== undefined && !(b.gathered === true && b.type === "suspension")) say("\"gathered\" is only true, and only for suspension bridges");
+  if (b.braced !== undefined && b.braced !== true && b.braced !== false && !(Array.isArray(b.braced) && b.braced.length === 2 && b.braced.every((n) => Number.isInteger(n) && n >= 0 && n <= 12))) say("\"braced\" must be true, or how many crosses stand below and above the road, such as [2, 3]");
   if (b.backStays !== undefined && !["middle", "sides"].includes(b.backStays)) say("\"backStays\" must be middle or sides");
   if (b.mast !== undefined && !(b.type === "stayed" && size(b.mast?.base, 30) && size(b.mast?.tip, 30) && (b.mast.metalFrom === undefined || size(b.mast.metalFrom, 400)) && (b.mast.metal === undefined || HEX.test(b.mast.metal)))) say("\"mast\" is for stayed bridges, and needs \"base\" and \"tip\", half its thickness in meters at the foot and the top");
   for (const c of ["color", "towerColor"]) if ((c === "color" || b[c] !== undefined) && !HEX.test(b[c] ?? "")) say(`"${c}" must be a color such as #a89b88`);
-  if (!Array.isArray(b.towers) || b.towers.length < (b.type === "stayed" ? 1 : 2) || b.towers.length > 12 || !b.towers.every((t) => spot(t?.at) && t.top > b.deck && t.top <= 400)) say("needs \"towers\", at least two, or one for a stayed bridge, each with \"at\" and a \"top\" above the road");
+  if (!Array.isArray(b.towers) || b.towers.length < (b.type === "stayed" || b.gathered ? 1 : 2) || b.towers.length > 12 || !b.towers.every((t) => spot(t?.at) && t.top > b.deck && t.top <= 400)) say("needs \"towers\", at least two, or one for a stayed or a gathered one, each with \"at\" and a \"top\" above the road");
   if (!Array.isArray(b.ends) || b.ends.length !== 2 || !b.ends.every(spot)) say("needs \"ends\", the two spots where its cables or trusses meet the ground");
   if (!b.shapeSources?.length) say("needs \"shapeSources\"");
   else for (const s of b.shapeSources) say(link(s, "each shape source"));

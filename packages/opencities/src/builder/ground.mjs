@@ -4,6 +4,7 @@ import sharp from "sharp";
 import { bareGround, levelWater } from "./bare.mjs";
 import { BAVARIA_PHOTO } from "./bavaria.mjs";
 import { BERLIN_PHOTO } from "./berlin.mjs";
+import { BRUSSELS_PHOTO } from "./brussels.mjs";
 import { MUNICH_PHOTO } from "./munich.mjs";
 import { SAO_PAULO_PHOTO } from "./cbers.mjs";
 import { DALLAS, DALLAS_DAY, DALLAS_PHOTO, dallasPhoto } from "./dallas.mjs";
@@ -274,6 +275,8 @@ export const PHOTOS = {
   fi: TURKU_PHOTO,
   // Only around Geisenfeld so far. Bavaria shares its photos for the whole state.
   de: BAVARIA_PHOTO,
+  // Only around Brussels.
+  be: BRUSSELS_PHOTO,
   // Only around Munich, from the same survey, one square of it at a time.
   munich: MUNICH_PHOTO,
   // Only around Berlin, whose own photos were taken in summer.

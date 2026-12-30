@@ -104,7 +104,7 @@ test("a person is asked only about what nothing else will move", () => {
   assert.equal(tab({ ...SITE, contexts: done }, 1.1), "person, slow", "no word from Claude for an hour");
   assert.equal(tab({ ...SITE, contexts: [...done, claude("PENDING", "Claude is reading it")] }, 1.1), "person, slow");
   const cleared = (hours) => tab({ ...SITE, contexts: done, mark: { state: "SUCCESS", createdAt: "2026-05-01T12:00:00Z", creator: { login: "andyszy" } } }, hours);
-  assert.deepEqual([cleared(0.9), cleared(1.1)], ["auto", "person, slow"], "a mark that no train has taken for an hour asks a person again");
+  assert.deepEqual([cleared(1.9), cleared(2.1)], ["auto", "person, slow"], "a mark that no train has taken for two hours asks a person again");
   assert.equal(tab({ ...SITE, contexts: [done[0], done[1], run("build", null)] }, 9), "auto", "a check that still runs isn't slow: GitHub stops it");
   const none = (hours) => { const n = node({ ...SITE, contexts: [] }); n.commits.nodes[0].commit.committedDate = "2026-05-01T12:00:00Z"; return tabOf(pullOf(n, live, [], at(hours))); };
   assert.deepEqual([none(0.5), none(2)], ["auto", "person"], "checks that never started");
@@ -328,4 +328,24 @@ test("a window is compared with the one before it, with or without pull request 
   assert.equal(flowsOf([], closed, null, 30, now, read).now, null);
   assert.equal(flowsOf([], closed, saved.slice(0, 2), 30, now, read).now, null, "a list that ends before GitHub was asked leaves a gap");
   assert.equal(flowsOf([], closed, saved.slice(0, 2), 1, now, read).now.people, null, "someone could have merged first in that gap");
+});
+
+test("the queue says when a maintainer spoke last about the newest commit, until its author answers", () => {
+  const says = (login, hour, authorAssociation = "CONTRIBUTOR") => ({ createdAt: `2026-05-02T0${hour}:00:00Z`, authorAssociation, author: { login } });
+  const spoke = (comments, reviews = []) => { const n = node({ comments: { nodes: comments }, reviews: { nodes: reviews } }); n.commits.nodes[0].commit.committedDate = "2026-05-02T02:30:00Z"; return pullOf(n, live).spoke; };
+  const will = (hour) => says("will", hour, "MEMBER");
+  assert.equal(spoke([]) ?? null, null);
+  assert.deepEqual(spoke([will(3)]), { who: "will", at: "2026-05-02T03:00:00Z", yes: false });
+  assert.equal(spoke([will(1)]) ?? null, null, "before the newest commit");
+  assert.equal(spoke([will(3), says("ana", 4)]) ?? null, null, "its author answered");
+  assert.equal(spoke([will(3), says("mallory", 4)])?.who, "will", "somebody else is no answer");
+  assert.equal(spoke([says("mallory", 4)]) ?? null, null);
+  assert.equal(spoke([], [{ ...said("APPROVED"), submittedAt: "2026-05-02T05:00:00Z" }])?.yes, true, "an approval");
+});
+
+test("the queue says how far a change reaches, and who holds it", () => {
+  const p = (paths, more = {}) => pullOf(node({ files: { totalCount: paths.length, nodes: paths.map((path) => ({ path })) }, ...more }), live);
+  assert.deepEqual([p(["places/us/boston/scene.json"]), p(["places/us/boston/scene.json", "BUILDING.md"]), p(["BUILDING.md", ".github/workflows/check.yml"])].map((x) => x.reach), ["places", "site", "github"]);
+  assert.equal(p(["places/us/boston/scene.json"], { files: { totalCount: 200, nodes: [{ path: "places/us/boston/scene.json" }] } }).reach, "site", "a list GitHub cut short");
+  assert.deepEqual(p(["BUILDING.md"], { assignees: { nodes: [{ login: "andyszy" }] }, reviewRequests: { nodes: [{ requestedReviewer: { login: "will" } }] } }).owners, ["andyszy"], "a person who was only asked for a review holds nothing");
 });

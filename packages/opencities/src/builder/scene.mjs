@@ -2,7 +2,7 @@
 import { copenhagenWays, crossings, platforms } from "./copenhagen-streets.mjs";
 import { mergeHouses } from "./blocks.mjs";
 import { area, boxOf, inside, insideOf, middle, project, simplify, tidy } from "./geo.mjs";
-import { groundFrom, knownBridges, shapeBridge } from "./bridges.mjs";
+import { groundFrom, knownBridges, roadHeights, roadWidths, shapeBridge } from "./bridges.mjs";
 import { readExtract, wholeWater } from "./extract.mjs";
 // What only some cities ask for is looked up here, so a new option never touches the long lines below.
 import { arcadesIn, drawsPaths, everyTreeIn, joinsHouses, lawnsIn, mostTreesIn, raisesRails, serviceStreetsIn, squareBlocks, stonesIn, stonyGraves, treePlacementIn } from "./records.mjs";
@@ -40,6 +40,7 @@ import { spreadsTrees } from "./records.mjs";
 import { raisesPeaks } from "./records.mjs";
 import { onRoads, standing, within } from "./standing.mjs";
 import { asAccess, NAMED, namedStreets } from "./ways.mjs";
+import { hangFromMap, HUNG, hungTowers, takeHung } from "./hung.mjs";
 
 /** Most green areas a map can hold before it opens too slowly. London has 9,800, and Warsaw's mappers drew every lawn, 32,000 in all. */
 const LAWNS = 12000;
@@ -90,6 +91,7 @@ export async function readMap(center, reach, kind, { trees = true, extract, lush
   if (raisesRails(center)) questions[2].push(RAILS);
   // Harbor docks are often mapped without being called water.
   questions[3].push('way["waterway"="dock"]', 'relation["waterway"="dock"]');
+  questions[3].push(...HUNG);
   if (lawnsIn(center)) questions[3].push('relation["landuse"~"^(grass|recreation_ground|meadow)$"]');
   // Where the laser scan's trees are all there are, the wires over a railway must not be taken for trees.
   if (everyTreeIn(center)) questions[3].push('way["railway"="rail"]');
@@ -105,8 +107,10 @@ export async function readMap(center, reach, kind, { trees = true, extract, lush
   if (access && !extract) ways.push(...asAccess(await overpass(`[out:json][timeout:180];way["highway"="service"][!"service"][!"tunnel"](${box.map((n) => n.toFixed(5)).join(",")});out body geom;`), ways));
   const named = serviceStreetsIn(center);
   if (named && !access && !extract) ways.push(...namedStreets(await overpass(`[out:json][timeout:180];${NAMED}(${box.map((n) => n.toFixed(5)).join(",")});out body geom;`), named));
+  const { hung, ground: rest } = takeHung(ground[0]);
+  ground[0] = rest;
   ground.unshift(paths ? copenhagenWays(ways) : bridgesIn(ways, kind, p));
-  return { buildings, parts, ground: ground.flat(), beyond: Boolean(extract) };
+  return { buildings, parts, ground: ground.flat(), hung, beyond: Boolean(extract) };
 }
 
 /**
@@ -275,6 +279,7 @@ export function buildScene({ center, reach, kind, map, hills = null, bridges = [
   // Buildings.
   let found = [];
   const supports = bridges.flatMap((b) => b.towers.map((q) => p.to({ lat: q.at[0], lon: q.at[1] })));
+  supports.push(...hungTowers(map.hung ?? [], p));
   // A contributed bridge brings its own towers. The map may draw them as supports, or as buildings named after the bridge.
   const isSupport = (e) => (e.tags?.["bridge:support"] || bridges.some((b) => e.tags?.name?.startsWith(b.name))) && supports.some((q) => Math.hypot(...middle(outers(e)[0] ?? [[1e9, 1e9]]).map((v, i) => v - q[i])) < 120);
   // A height that the map has plainly wrong is wrong for the building and for a section with the same id.
@@ -534,13 +539,19 @@ export function buildScene({ center, reach, kind, map, hills = null, bridges = [
   oneWay.roads = oneWay.roads.map((i) => i + roads.length);
   platforms(decks, deckPaths, models);
   roads.push(...paved);
-  /** The raised road nearest a point in half meters. */
-  const heightAt = (q, within = 60) => { let best = within, v = null; for (const [, ...f] of decks) for (let i = 0; i < f.length; i += 3) { const d = Math.hypot(q[0] - f[i], q[1] - f[i + 1]); if (d < best) [best, v] = [d, f[i + 2] / 2]; } return v; };
+  const heightAt = roadHeights([...decks]);
   const deckColors = decks.map(() => ""), beams = [];
   for (const b of bridges) {
     const made = shapeBridge(b, center, heightAt);
     beams.push(...made.beams);
     for (const c of made.cables) { decks.push(c); deckColors.push(b.color); }
+  }
+  // The other bridges that hang from cables, as far as the map knows their towers.
+  const described = [...bridges.flatMap((b) => (b.towers.length > 1 ? [b.towers[0], b.towers.at(-1)] : [b.towers[0]]).map((t) => p.to({ lat: t.at[0], lon: t.at[1] }))), ...models.filter((m) => m.road).map((m) => p.to({ lat: m.at[0], lon: m.at[1] }))];
+  const { drawn: hung, bare: unhung } = hangFromMap(map.hung ?? [], p, center, { heightAt, widthAt: roadWidths([...decks]), ground: up }, described);
+  for (const b of hung) {
+    beams.push(...b.beams);
+    for (const c of b.cables) { decks.push(c); deckColors.push(b.color); }
   }
 
   const shapes = models.map((m) => placeModel(m, center, up));
@@ -683,10 +694,11 @@ export function buildScene({ center, reach, kind, map, hills = null, bridges = [
 
   const flat = (rings) => rings.map((r) => r.flat()), sand = sandIn(map.ground, p, h);
   return {
-    scene: { reach, buildings, ...(blocks.length && { joinedFrom }), parts, stadiums, roads, green: flat([...woods, ...slopes, ...fewLawns(green, woods.length + slopes.length), ...(canopy?.fields ?? [])]), ...(canopy?.plots?.length && { fields: canopy.plots }), water: [...flat(water), ...rivers.flatMap(ribbon)], islands: flat(islands), land: land ? flat(land) : [], piers: flat(piers), ...(sand.length && { sand: flat(sand) }), ...(hills && { hills }), ...(beyond && { beyond }), ...(falls.length && { falls }), ...(decks.length && { decks, deckColors, deckPaths }), ...(banks.length && { banks }), ...(posts.length && { posts }), ...(oneWay.roads.length + oneWay.decks.length > 0 && { oneWay }), ...(beams.length && { beams }), ...(shapes.length && { models: shapes }), ...(peaks.length && { peaks: peaks.sort((a, b) => b[4] - a[4] || b[3] - a[3]) }) },
+    scene: { reach, buildings, ...(blocks.length && { joinedFrom }), parts, stadiums, roads, green: flat([...woods, ...slopes, ...fewLawns(green, woods.length + slopes.length), ...(canopy?.fields ?? [])]), ...(canopy?.plots?.length && { fields: canopy.plots }), water: [...flat(water), ...rivers.flatMap(ribbon)], islands: flat(islands), land: land ? flat(land) : [], piers: flat(piers), ...(sand.length && { sand: flat(sand) }), ...(hills && { hills }), ...(beyond && { beyond }), ...(falls.length && { falls }), ...(decks.length && { decks, deckColors, deckPaths }), ...(banks.length && { banks }), ...(posts.length && { posts }), ...(oneWay.roads.length + oneWay.decks.length > 0 && { oneWay }), ...(beams.length && { beams }), ...(unhung.length && { unhung }), ...(shapes.length && { models: shapes }), ...(peaks.length && { peaks: peaks.sort((a, b) => b[4] - a[4] || b[3] - a[3]) }) },
     half,
     facts,
     trees: Buffer.from(list.buffer),
     counts: { mapped, drawn: found.length, recorded, floors, guessed: found.length - recorded - floors, sections: parts.length, bridges: decks.length, trees: trees.length, mappedTrees: mappedTrees.length, ...counts },
+    hung, unhung,
   };
 }

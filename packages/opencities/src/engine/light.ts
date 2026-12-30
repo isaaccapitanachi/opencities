@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { LIGHT, SUN } from "./shaders.ts";
 import type { skyUniforms } from "./sky.ts";
+import { spillUniforms } from "./spill.ts";
 
 export type Time = "sunrise" | "noon" | "afternoon" | "sunset" | "night";
 type Spot = readonly [east: number, up: number, south: number];
@@ -38,7 +39,7 @@ export function buildLight() {
     uSun: { value: at(start.sun).normalize() }, uDisc: { value: at(start.disc).normalize() },
     uBeam: { value: at(start.beam) }, uShade: { value: at(start.shade) }, uGround: { value: at(start.ground) }, uGlare: { value: at(start.glare) },
     uDark: { value: start.dark }, uNight: { value: start.night },
-    uDome: { value: null as THREE.Texture | null }, uAir: { value: 0 },
+    uDome: { value: null as THREE.Texture | null }, uAir: { value: 0 }, ...spillUniforms(),
   };
   const clear = color(start.horizon), stormy = color(start.storm), beam = at(start.beam), glare = at(start.glare);
   let hour = start, turned = true, up = 1, dark = start.dark;

@@ -1,3 +1,4 @@
+import { rooms, spill } from "./spill.ts";
 import { mirror } from "./mirror.ts";
 import { PHOTO_ATLAS_GRID, PHOTO_PAD, PHOTO_SIZE } from "./scenery-format.mjs";
 import { dome, horizon } from "./sky.ts";
@@ -35,6 +36,7 @@ export const fog = /* glsl */ `
     vec3 blue = mix(air, uMid, 0.6 * exp(-much) * uAir * (1.0 - 0.7 * max(dot(way, uDisc), 0.0)));
     return mix(c * through + blue * (1.0 - through), air, smoothstep(uFar * 0.5, uFar * 1.25, d));
   }
+  ${spill}
 `;
 
 /** The real ground from above, sharpest near the center, or wherever the sharper photos were taken. Used only where a city has photos. */
@@ -206,6 +208,7 @@ export const buildingFragment = /* glsl */ `
   flat varying vec3 vPaint;
   #endif
   float hash(vec3 p) { return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }
+  ${rooms}
   // Soft, uneven patches from 0 to 1, about one to a unit.
   float cloud(vec2 p) {
     vec2 i = floor(p), f = p - i;
@@ -355,9 +358,8 @@ export const buildingFragment = /* glsl */ `
       float w = fwidth(vWall.y / 0.6);
       if (facade < 4.5) paint *= 1.0 - 0.3 * band(vWall.y / 0.6, 0.0, 0.45, w);
     } else {
-      // Taller buildings have a higher ground floor. The rest divides into whole floors under the parapet.
-      float base = tall > 12.0 ? 4.6 : 0.0, top = tall > 7.0 ? 1.2 : 0.3;
-      float span = max(2.6, tall - base - top), floors = max(1.0, floor(span / 3.5 + 0.5));
+      vec3 storeys = floorsOf(tall);
+      float base = storeys.x, top = tall > 7.0 ? 1.2 : 0.3, span = storeys.y, floors = storeys.z;
       vec2 at = vec2(vWall.x, (vWall.y - base) / span * floors);
       vec2 px = fwidth(at);
       float near = 1.0 - smoothstep(0.35, 0.9, max(px.x, px.y));
@@ -415,10 +417,9 @@ export const buildingFragment = /* glsl */ `
       if (hash(vec3(cell.yx, seed + 3.0)) > 0.982) glass = mix(glass, vec3(0.93, 0.80, 0.60), near * 0.6);
       // After dark, some buildings are busier than others, and some floors are empty. Further away, windows join into larger patches, so a tower always sparkles instead of blurring.
       if (uNight > 0.0) {
-        float busy = 0.12 + 0.4 * hash(vec3(seed, 3.3, 7.7)), lod = max(0.0, log2(max(px.x, px.y) * 2.2)), step0 = floor(lod);
+        float busy = busyOf(seed), lod = max(0.0, log2(max(px.x, px.y) * 2.2)), step0 = floor(lod);
         for (int i = 0; i < 2; i++) {
-          float size = exp2(step0 + float(i)); vec2 patch2 = floor(at / size);
-          float share = busy * (hash(vec3(patch2.y, seed, 1.1)) > 0.3 ? 1.25 : 0.4), one = step(1.0 - share, hash(vec3(patch2.yx, seed + 3.0))) * (0.55 + 0.45 * hash(vec3(patch2, seed)));
+          float one = litRoom(floor(at / exp2(step0 + float(i))), seed, busy);
           lamp += (i == 0 ? 1.0 - fract(lod) : fract(lod)) * mix(busy * 0.45, one, 1.0 / (1.0 + 0.3 * (step0 + float(i))));
         }
       }
@@ -523,7 +524,7 @@ export const buildingFragment = /* glsl */ `
         pane = shop; gloss *= 0.5;
         glass = mix(vec3(0.17, 0.20, 0.23), vec3(0.80, 0.66, 0.46), 0.42 * hash(vec3(floor(vWall.x * 0.5), seed, 2.0)) * near);
         // Where the hours of real shops are known, this made-up light steps back, so the open ones stand out.
-        lamp = (0.3 + 0.6 * hash(vec3(floor(vWall.x * 0.5), seed, 2.0))) * (1.0 - 0.6 * uHours);
+        lamp = litShop(vWall.x, seed) * (1.0 - 0.6 * uHours);
       }
       // A cap along the top, with its shadow just below.
       float w = fwidth(vWall.y), cap = smoothstep(tall - top - w, tall - top + w, vWall.y);
@@ -544,8 +545,7 @@ export const buildingFragment = /* glsl */ `
     #endif
     // Ceiling lights are brighter than the floor beneath them.
     lamp *= 0.72 + 0.4 * smoothstep(0.0, 1.0, fract(max(vWall.y, 0.0) / 3.5));
-    float warm = hash(vec3(seed, 2.9, 5.1));
-    vec3 lamps = mix(vec3(1.0, 0.72, 0.40), vec3(0.86, 0.90, 0.92), warm * warm) * lamp * pane * uNight;
+    vec3 lamps = lampColor(seed) * lamp * pane * uNight;
     // Walls darken near the street, where less sky reaches them.
     #ifdef HILLS
     float over = roof || (facade > 3.5 && facade < 4.5) ? tall : vWall.y;
@@ -557,8 +557,8 @@ export const buildingFragment = /* glsl */ `
     if (yard) lit = mix(lit, mix(paint * mix(1.0, clamp(dot(n, uSun) / uSun.y, 0.45, 1.4), 0.55 * (1.0 - uStorm * 0.6)), vec3(0.13, 0.16, 0.24), uDark * (1.0 - uStorm * 0.8) * (1.0 - open)) * uGround, uSnow);
     // Sunny streets throw warm light back up the walls.
     if (!roof) lit += paint * uBeam * vec3(0.12, 0.10, 0.07) * exp(-max(over, 0.0) / 24.0) * (1.0 - pane) * (1.0 - uNight) * (1.0 - uStorm);
-    // Street lamps wash the lowest floors.
-    if (!roof) lit += paint * vec3(0.55, 0.36, 0.19) * uNight * exp(-max(over, 0.0) / 7.0) * (1.0 - pane);
+    // Street lamps wash the lowest floors, and the windows across the street light them.
+    if (!roof) { vec3 near = spilledOn(vPos, n, over); lit += paint * (lampGlow(vec3(0.41, 0.27, 0.14), vec3(0.55, 0.36, 0.19)) * exp(-max(over, 0.0) / 7.0) + near) * (1.0 - pane); }
     // Floodlights on the crowns of some tall towers.
     if (!roof && tall > 90.0 && pick > 0.5) lit += mix(vec3(1.0, 0.84, 0.62), vec3(0.80, 0.88, 1.0), step(0.8, pick)) * (0.25 + paint) * uNight * 0.55 * smoothstep(tall - 16.0, tall, vWall.y);
     // A landmark whose whole frame is lit after dark, in the same light as its detailed version.
@@ -718,9 +718,11 @@ export const flatFragment = /* glsl */ `
       // The same shade as on the slopes beside it.
       c = mix(c, vec3(0.13, 0.16, 0.24), uDark * (1.0 - uStorm * 0.8) * (1.0 - reached(vPos, vec3(0.0, 1.0, 0.0))));
       #endif
+      vec3 own = c;
       c *= uGround;
       c = rained(c, uLamp, 1.0, vPos, vDist);
-      c += uLamp * uNight * vec3(0.30, 0.17, 0.07);
+      vec3 pool = spilled(vPos.xz);
+      c += uLamp * lampGlow(vec3(0.14, 0.08, 0.033), vec3(0.30, 0.17, 0.07)) + own * pool;
     } else {
       // Broad, faint variation, so open ground doesn't look like one sheet of paper.
       c *= 1.0 + 0.045 * sin(vPos.x * 0.021 + 1.3 * sin(vPos.z * 0.013)) * sin(vPos.z * 0.027 + sin(vPos.x * 0.017));
@@ -917,11 +919,13 @@ export const terrainFragment = /* glsl */ `
     float facing = dot(n, uSun) / uSun.y;
     c *= mix(1.0, clamp(facing, 0.45, 1.4), 0.55 * (1.0 - uStorm * 0.6));
     float open = reached(vPos, n);
+    vec3 own = c;
     c = mix(c, vec3(0.13, 0.16, 0.24), uDark * (1.0 - uStorm * 0.8) * (1.0 - open)) * uGround;
     float street = 1.0 - smoothstep(0.015, 0.05, distance(plain.rgb, uRoadColor));
     c = mix(dry < 1.0 ? rippled(c, vPos, vDist, px, open) : c, rained(c, street, n.y, vPos, vDist), dry);
     #ifndef COUNTRY
-    c += street * uNight * vec3(0.30, 0.17, 0.07);
+    vec3 pool = spilled(vPos.xz);
+    c += street * lampGlow(vec3(0.14, 0.08, 0.033), vec3(0.30, 0.17, 0.07)) + own * pool * dry;
     #endif
     gl_FragColor = vec4(haze(c, vDist, vPos), 1.0);
   }
@@ -1265,7 +1269,7 @@ export const treeLight = /* glsl */ `
     }
     c = leafSnow(c, n.y, clump);
     float sun = (max(dot(n, uSun) * 0.75 + 0.25, 0.0) + through) * (1.0 - uStorm * 0.75) * reached(vPos, n);
-    c *= uShade * mix(vec3(0.50, 0.54, 0.62), vec3(0.64, 0.68, 0.75), 0.5 + 0.5 * n.y) + uBeam * sun * 0.72;
+    c *= uShade * mix(vec3(0.50, 0.54, 0.62), vec3(0.64, 0.68, 0.75), 0.5 + 0.5 * n.y) + uBeam * sun * 0.72 + spilled(vPos.xz + n.xz * 1.5) * mix(0.8, 0.2, clamp(vUp, 0.0, 1.0));
     c *= mix(0.62, 1.05, smoothstep(0.25, 0.85, vUp));
     #ifdef FESTIVE
     // Christmas lights: every tree around the middle of town is wrapped, and most others. A tree has one color, and some have all of them.
@@ -1627,8 +1631,9 @@ export const streetFragment = /* glsl */ `
     #ifdef HILLS
     c = mix(c, c * vec3(0.62, 0.64, 0.69), (1.0 - uStorm * 0.8) * (1.0 - reached(vPos, vec3(0.0, 1.0, 0.0))) * smoothstep(0.0, 0.3, uDark));
     #endif
-    // Lamplight pools on the street after dark.
-    c = c * uGround + c * uNight * vec3(0.62, 0.42, 0.22) * (0.6 + 0.4 * cos(along * 0.2417));
+    // Lamps and lit windows pool on the street after dark, over a faint even glow.
+    vec3 pool = spilled(vPos.xz);
+    c = c * uGround + c * (lampGlow(vec3(0.24, 0.16, 0.085), vec3(0.62, 0.42, 0.22) * (0.6 + 0.4 * cos(along * 0.2417))) + pool);
     if (rain > 0.01) c = mirror(c, water, across, along, half_);
     gl_FragColor = vec4(haze(c, vDist, vPos), 1.0 - smoothstep(210.0, 270.0, vDist));
   }
@@ -1653,7 +1658,7 @@ export const carFragment = /* glsl */ `
   void main() {
     // Dark glass around the upper half, body color on the roof and below.
     vec3 c = vN.y < 0.5 && vUp > 1.7 ? vec3(0.16, 0.19, 0.23) : vColor;
-    c *= 0.62 * uShade + 0.45 * uBeam / vec3(1.0, 0.91, 0.76) * max(dot(vN, uSun), 0.0);
+    c *= 0.62 * uShade + 0.45 * uBeam / vec3(1.0, 0.91, 0.76) * max(dot(vN, uSun), 0.0) + spilledOn(vPos, vN, vUp);
     #ifdef CLOSE
     if (vUp > 1.74 && vUp < 2.84) c = vec3(0.13, 0.16, 0.20) * (0.5 + 0.5 * uShade);
     // Tires, a bumper line, and lamps the size of real ones.

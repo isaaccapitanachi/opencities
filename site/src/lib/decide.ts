@@ -1,6 +1,6 @@
 import { clearedBy, clearWords, MARK, mayClear, mergersOf, objection, openHeads, pullUrl, same, twinsOf, UNLISTED, UNSURE } from "../../scripts/clearing.mjs";
 import { SITE } from "./brand.ts";
-import { cardKeyOf, claudeCardOf, newestCard, shaOf, type Choice, type Comment, type Item, type RawPull } from "./decisions.ts";
+import { cardKeyOf, claudeCardOf, newestCard, optionsOf, shaOf, type Choice, type Comment, type Item, type RawPull } from "./decisions.ts";
 import { MOVING, PROJECT, REQUIRED, standing, type Moving } from "./queue.ts";
 
 // What Submit on /dev/queue does with somebody's decisions. Everything is written on GitHub in that person's own name, and nothing is kept here.
@@ -78,6 +78,8 @@ export function undoOf(body: unknown): Undo | null {
 }
 /** What a choice does here, or null for a choice in a card's own words that only a person or an agent can carry out. */
 export const doesOf = (choice: string) => (/^(go|not yet|no)(?=:|$)/i.exec(choice.trim())?.[1].toLowerCase() ?? null) as "go" | "not yet" | "no" | null;
+/** The Go of a card, or null when it has more than one, so that somebody has to read which. */
+export function goOf(i: Item): string | null { const all = optionsOf(i).filter((o) => doesOf(o) === "go"); return all.length === 1 ? all[0] : null; }
 /** What is written for a choice: what its card says beyond the plain word, then the note. */
 export const wordsOf = (d: Said) => [doesOf(d.choice) === d.choice.trim().toLowerCase() ? "" : d.choice.trim(), d.note.replace(/\r\n?/g, "\n").trim()].filter(Boolean).join("\n\n");
 /** Whole seconds, as GitHub counts them. A clock that runs ahead can't hide what was said since. */

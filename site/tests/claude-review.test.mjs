@@ -213,3 +213,10 @@ test("Claude reads a pull request's code as it was written, on every page", asyn
   await assert.rejects(readGitHub("pulls/1/files", { pages: true, token: "t", ask: async () => { sent++; return new Response("[]", { headers: { link: '<https://api.github.com.example.org/2>; rel="next"' } }); } }), /somewhere else/);
   assert.equal(sent, 1, "the token goes only to GitHub");
 });
+
+test("Claude's card has one short line for a phone, and a card without it still counts", () => {
+  assert.equal(cardFrom({ card: { ...CARD, glance: `A tram on\nMain Street. ${"x".repeat(200)}` } }).glance.length, 90);
+  assert.ok(cardFrom({ card: { ...CARD, glance: "A tram on\nMain Street." } }).glance === "A tram on Main Street.");
+  assert.ok(cardFrom({ card: CARD }) && !("glance" in cardFrom({ card: CARD })));
+  assert.ok(WITH_CARD.properties.card.required.includes("glance"));
+});

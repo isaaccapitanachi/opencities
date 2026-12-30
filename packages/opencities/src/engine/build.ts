@@ -4,6 +4,8 @@ import { type Car, copyTraffic, fitBuses, joined, laneCenter, lanesOf, moveCars,
 import { kindOf, seedOf } from "./fleet-kinds.ts";
 import { placement, spotOf } from "./lanes.ts";
 import { buildLight, type Time } from "./light.ts";
+import { type Lamp, besideRoads, buildMasts } from "./masts.ts";
+import { LAMP, buildSpill } from "./spill.ts";
 import { skyPictures } from "./sky.ts";
 import { BAY, bayOf, facadeOf, frontOf, pairs, rollOf } from "./facades.ts";
 import { bounds, compact, cornersOf, letGo } from "./corners.ts";
@@ -294,6 +296,8 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
   let pendingRoof:ReturnType<typeof dressRoofs>|undefined;
   let fronts: ReturnType<typeof import("./house-fronts.ts").frontsOf> | undefined, dressmaker: Promise<void> | undefined;
   let dressing:THREE.Mesh|undefined, lastX=Infinity,lastZ=Infinity, lastWalking=false;
+  /** Tells the light from windows that a building came or went. */
+  let spilling = () => {};
   let closed = false, rails: Awaited<ReturnType<typeof buildRails>> | null = null;
   const ground = groundOf(data.hills), decks = data.decks ?? [];
   const detail = buildDetail({ ...extras, town: look.photo, open: look.open, conifers: look.conifers }, scene, () => Array.from(standing).filter((s) => !held.has(s)).map((s) => s.solid.geometry), sun, ground, Boolean(data.hills), shadowOf);
@@ -418,6 +422,7 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
       if (shadow) scene.add(shadow);
     }
     for (const own of pieces) if (own.arrival) arriving.add(own);
+    spilling();
   };
   const putUp = (pieces: Standing[], hold = false) => {
     if (hold) for (const own of pieces) held.add(own);
@@ -431,6 +436,7 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
     }
   };
   const takeDown = (own: Standing) => {
+    spilling();
     standing.delete(own);
     held.delete(own);
     arriving.delete(own);
@@ -528,21 +534,23 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
   }
 
   // Street lamps on both sides of every street, nearest the center first. They are only drawn after dark.
-  const spots: [x: number, y: number, z: number, wide: number][] = [], glow = { value: 0 };
+  const placed: Lamp[] = [], glow = { value: 0 };
   const nearest = (look.country ? [] : data.roads).map((road) => ({ road, away: Math.hypot(road[1], road[2]) })).sort((a, b) => a.away - b.away);
   for (const { road: [wide, ...line] } of nearest) {
-    if (spots.length > (detail.small ? 7000 : 20000)) break;
+    if (placed.length > (detail.small ? 7000 : 20000)) break;
     let next = 20, side = 1;
     for (let i = 0; i + 3 < line.length; i += 2) {
       const [ax, ay, bx, by] = [line[i] / 2, line[i + 1] / 2, line[i + 2] / 2, line[i + 3] / 2], long = Math.hypot(bx - ax, by - ay);
       for (; next < long; next += wide >= 11 ? 26 : 38) {
         const t = next / long, x = ax + (bx - ax) * t - ((by - ay) / long) * side * wide * 0.5, y = ay + (by - ay) * t + ((bx - ax) / long) * side * wide * 0.5;
-        spots.push([x, ground(x, -y) + 8, -y, wide]);
+        placed.push([x, ground(x, -y) + LAMP, -y, wide, ((by - ay) / long) * side, ((bx - ax) / long) * side]);
         side = -side;
       }
       next -= long;
     }
   }
+  await rest();
+  const standingLamps = besideRoads(placed, data.roads), spots = standingLamps.map(([x, y, z, wide]): [x: number, y: number, z: number, wide: number] => [x, y, z, wide]);
   // From the street, a lamp is a lamp, not a glow the size of a house.
   const bulb = { value: 1 };
   const lamps = lights(spots.length, bulb, glow, uFar);
@@ -551,7 +559,8 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
     lamps.geometry.attributes.aColor.setXYZ(i, 1, 0.66, 0.32);
     lamps.geometry.attributes.aSize.setX(i, wide >= 11 ? 17 : 13);
   });
-  scene.add(lamps);
+  const masts = buildMasts(standingLamps, light.uniforms.uNight, scale, detail.small);
+  scene.add(lamps, masts.mesh);
 
   await rest();
 
@@ -559,6 +568,9 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
   let famous: ReturnType<typeof import("./neon.ts").neon> | null = null, called = 0, since = 0, upstairs: ReadonlySet<string> | null = null;
   let nightLights: import("./neon.ts").Lights | null = null;
   const again = () => { if (!closed) extras.again?.(); };
+  /** Lit windows light what is in front of them. */
+  const spill = buildSpill(light.uniforms, hoursHere, detail.small, () => Array.from(standing).filter((s) => !held.has(s)), again, lamps.geometry), around = { x: 0, z: 0, distance: 0 };
+  spilling = spill.changed;
   const lightStreet = async () => {
     const [{ neon }, r] = await Promise.all([import("./neon.ts"), fetch(`${extras.base}/lights.json`)]);
     if (!r.ok) throw new Error(`Lights: ${r.status}`);
@@ -744,6 +756,7 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
     /** Keeps the sky and weather around the view. */
     follow(eye: THREE.Vector3, target: THREE.Vector3, distance: number, /** With a headset on, how far the haze sits. */ worn = 0) {
       sky.position.copy(eye);
+      around.x = target.x; around.z = target.z; around.distance = distance;
       detail.follow(eye, target, distance, worn);
       hills?.follow?.(eye, target, distance);
       garlands?.follow(eye, target);
@@ -888,7 +901,7 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
     /** Makes traffic stop at red lights, behind other cars and for people, or not. */
     obey(next: Rules | null) { rules = next; if (!next) for (const c of cars) c.clear = undefined; lanes = next || gates ? lanesOf(cars) : []; },
     /** Hides the lights of the lamps in this list far below the ground, and shows all others. */
-    dim(which: Set<number>) { const at = lamps.geometry.attributes.position as THREE.BufferAttribute; spots.forEach(([, y], i) => at.setY(i, which.has(i) ? -900 : y)); at.needsUpdate = true; },
+    dim(which: Set<number>) { const at = lamps.geometry.attributes.position as THREE.BufferAttribute; spots.forEach(([, y], i) => at.setY(i, which.has(i) ? -900 : y)); at.needsUpdate = true; spill.changed(); },
     /** Everything built, in pieces that give their triangle corners when asked. */
     pieces: (): Piece[] => Array.from([...standing].filter((s) => s.model === undefined || s.model < CONTRIBUTED || !hidden.has(s.model)), ({ make, box }) => {
       const { min, max } = box;
@@ -961,6 +974,7 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
         if (s.shadow) s.shadow.geometry = geometry;
       }
       hills?.draw(renderer, detail.small);
+      spill.changed();
       detail.shade();
       detail.again(renderer, done);
     },
@@ -1007,6 +1021,7 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
       ballpark.value = 0.04 + 0.5 * night;
       glow.value = night * 0.85;
       lamps.visible = night > 0.05;
+      masts.follow(around.x, around.z, lamps.visible && !real && around.distance > 0 && around.distance < 1500);
       if (famous) famous.night(night > 0.02);
       // Names and round screens show by day too, once the city itself is up. This goes by the clock, because the map's own time stands still for people who prefer less motion.
       else if (extras.lights && !called) {
@@ -1022,10 +1037,11 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
         if (openNow) { openNow.group.visible = night > 0.05; if (openNow.group.visible) openNow.follow(); hoursHere.value += (1 - hoursHere.value) * step; }
         else if (night > 0.05 && !asked) { asked = 1; lightUp().catch(() => setTimeout(() => { asked = 0; }, 10_000)); }
       }
-      bulb.value = scale.value * (real ? 0.16 : 1);
+      // Close by, the light lies on the ground and the lamp itself is small. From high up only its glow is left.
+      bulb.value = scale.value * (real ? 0.16 : 0.3 + 0.7 * THREE.MathUtils.smoothstep(around.distance, 400, 2000));
     },
     /** Before a picture is drawn: how large it is. */
-    before(renderer: THREE.WebGLRenderer) { garlands?.before(renderer); },
+    before(renderer: THREE.WebGLRenderer) { garlands?.before(renderer); spill.before(renderer, light.uniforms.uNight.value, around.x, around.z, around.distance); },
     /** After a picture is drawn: the glow that a camera would add around the lights. */
     finish(renderer: THREE.WebGLRenderer) { const festive = Boolean(garlands) && merry.value > 0.02; if (festive) garlands!.finish(renderer); famous?.finish(renderer, !festive); },
     update(dt: number) {
@@ -1046,6 +1062,7 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
       nothing.dispose(); leaf.dispose();
       for (const o of early.children) ((o as THREE.Mesh).material as THREE.Material).dispose();
       detail.dispose();
+      spill.dispose();
       hills?.dispose();
       past?.dispose();
       famous?.dispose();
